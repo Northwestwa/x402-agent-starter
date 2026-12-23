@@ -1,0 +1,2 @@
+# No third-party packages needed: both examples use only the Python 3.9+ standard library
+# (urllib.request, json, base64). This file is intentionally empty of dependencies.

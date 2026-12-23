@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "northwestwa-x402": {
+      "url": "https://api.northwestwa.com/mcp"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "northwestwa-x402-node-ts-examples",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node / TypeScript examples for the NorthWest Wa x402 + MCP API",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "samples": "node 01-free-samples.ts",
+    "discover": "node 02-discover-402.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@x402/evm": "^2.35.0",
+    "@x402/fetch": "^2.35.0",
+    "viem": "^2.58.0"
+  }
+}
