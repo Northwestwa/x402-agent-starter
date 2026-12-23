@@ -27,5 +27,5 @@ claude mcp add --transport http northwestwa-x402 https://api.northwestwa.com/mcp
 node verify-mcp.mjs
 ```
 
-Expected output starts with the server name and `Tools: 32`, followed by the tool names.
+Expected output starts with the server name and `Tools: 36`, followed by the tool names.
 The script only calls `initialize` and `tools/list`; it never calls a tool, so nothing is paid.

@@ -3,11 +3,18 @@
 Copy-paste examples for connecting AI agents to the NorthWest Wa x402 + MCP API at
 `https://api.northwestwa.com`. NorthWest Wa is an independent business in Edmonton, Alberta.
 
-- **MCP:** `https://api.northwestwa.com/mcp` (Streamable HTTP), 32 tools. Listed on the MCP Registry as
-  `com.northwestwa/x402-preflight@0.13.0`. The API currently runs release v21.
-- **Paid routes:** 18 paid mainnet endpoints in total, priced from 0.0050 USDC to 0.3500 USDC per call:
-  17 paid paths under `/mainnet/v1/` on `https://api.northwestwa.com` (22 method + path combinations
+- **MCP:** `https://api.northwestwa.com/mcp` (Streamable HTTP), 36 tools: 17 free `*_sample` tools and
+  19 paid tools. Listed on the MCP Registry as `com.northwestwa/x402-preflight@0.14.0`. The API
+  currently runs release v22.
+- **Paid routes:** 20 paid mainnet endpoints in total, priced from 0.0050 USDC to 0.3500 USDC per call:
+  19 paid paths under `/mainnet/v1/` on `https://api.northwestwa.com` (24 method + path combinations
   listed in the manifest), plus the separate Uptime Oracle on its own host.
+- **Japan endpoints (new in v22):** `jp-counterparty-dossier` (0.2500 USDC) compiles a deterministic
+  Japanese business counterparty dossier from public Japanese registry sources, and
+  `jp-property-hazard-check` (0.1500 USDC) checks the mapped natural-hazard zones (flood, tsunami,
+  storm surge, landslide and steep slope) for a Japanese address or coordinate. Both are reference
+  information only, and the hazard check is not a formal Japanese property disclosure
+  (重要事項説明).
 - **Payment:** [x402](https://github.com/coinbase/x402) v2 on Base mainnet (`eip155:8453`) in USDC.
   No API keys, accounts or subscriptions are required; an agent pays per call from its own wallet.
 - **Free samples:** `/v1/*/sample` routes return fixed example responses at no cost.
@@ -27,16 +34,66 @@ The live HTTP `402` response of a paid route is authoritative for price, network
 | I want to... | Go to |
 | --- | --- |
 | Add the MCP server to Cursor or Claude Desktop | [`examples/mcp/`](examples/mcp/README.md) |
-| Check the MCP server is reachable and lists 32 tools | [`examples/mcp/verify-mcp.mjs`](examples/mcp/verify-mcp.mjs) |
+| Connect Cline to the remote MCP server | [Use with Cline](#use-with-cline) |
+| Check the MCP server is reachable and lists 36 tools | [`examples/mcp/verify-mcp.mjs`](examples/mcp/verify-mcp.mjs) |
 | Call free samples from Node / TypeScript | [`examples/node-ts/01-free-samples.ts`](examples/node-ts/01-free-samples.ts) |
 | Discover routes and read a `402` quote from Node / TypeScript | [`examples/node-ts/02-discover-402.ts`](examples/node-ts/02-discover-402.ts) |
 | Pay a `402` challenge with x402 from TypeScript | [`examples/node-ts/03-paid-x402-call.ts`](examples/node-ts/03-paid-x402-call.ts) |
 | Do the same from Python (standard library only) | [`examples/python/`](examples/python/README.md) |
 | See how seller manifests compare with live `402` quotes in the wild | [`reports/x402-ecosystem-drift-2026-12.md`](reports/x402-ecosystem-drift-2026-12.md) |
 
+## Use with Cline
+
+[Cline](https://github.com/cline/cline) can connect directly to the remote MCP server at
+`https://api.northwestwa.com/mcp` over Streamable HTTP. There is nothing to clone, install or build,
+and no API key, account or headers are needed to connect.
+
+**Option A: Remote Servers tab (IDE extension).** Open the **MCP Servers** icon in the Cline panel,
+open the **Remote Servers** tab, enter a server name (for example `northwestwa-x402`), enter the URL
+`https://api.northwestwa.com/mcp`, choose **Streamable HTTP**, and click **Add Server**.
+
+**Option B: edit the MCP settings JSON.** Open `cline_mcp_settings.json` (Cline CLI:
+`~/.cline/data/settings/cline_mcp_settings.json`; IDE extensions: MCP Servers icon, **Configure** tab,
+**Configure MCP Servers**) and add this entry under `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "northwestwa-x402": {
+      "type": "streamableHttp",
+      "url": "https://api.northwestwa.com/mcp",
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+Keep `"type": "streamableHttp"`. Cline treats a remote entry without a `type` as the legacy SSE
+transport.
+
+**Verify.** The server should show as connected with 36 tools. Ask Cline:
+
+> Use the northwestwa-x402 server to call the `x402_preflight_sample` tool and show me the result.
+
+`x402_preflight_sample` is free. You can also check the server from a terminal with
+[`examples/mcp/verify-mcp.mjs`](examples/mcp/verify-mcp.mjs) (Node 18+), which prints `Tools: 36`.
+
+**Free and paid tools.** `initialize` and `tools/list` are free, and the 17 tools whose names end in
+`_sample` return free fixed example responses. The other 19 tools are paid per call with x402
+(0.0050 to 0.3500 USDC on Base mainnet, `eip155:8453`). Called without payment, a paid tool returns a
+result with `isError: true` whose `structuredContent` holds the x402 `PaymentRequired` quote
+(`accepts` lists the amount, network, asset and `payTo`); nothing is charged for that quote. To
+complete a paid call, the client must sign the quote and retry with
+`params._meta["x402/payment"]`, as described in [How an x402 call works](#how-an-x402-call-works)
+and the [paid TypeScript example](examples/node-ts/03-paid-x402-call.ts). Leave `autoApprove` empty so
+you review each tool call before it runs.
+
+Agent-readable install notes: [`llms-install.md`](llms-install.md).
+
 ## Paid mainnet routes
 
-Prices as listed in `/.well-known/x402` on December 22, 2026.
+Prices as listed in `/.well-known/x402` on December 23, 2026.
 
 | Route | Price |
 | --- | --- |
@@ -44,6 +101,8 @@ Prices as listed in `/.well-known/x402` on December 22, 2026.
 | `GET /mainnet/v1/ca-energy-site-brief` | 0.3500 USDC |
 | `GET /mainnet/v1/ca-grid-emissions-intensity` | 0.1500 USDC |
 | `GET /mainnet/v1/ca-clean-energy-incentives` | 0.2500 USDC |
+| `GET /mainnet/v1/jp-counterparty-dossier` | 0.2500 USDC |
+| `GET /mainnet/v1/jp-property-hazard-check` | 0.1500 USDC |
 | `GET`, `POST /mainnet/v1/x402-manifest-drift` | 0.1500 USDC |
 | `GET /mainnet/v1/ca-energy-projects` | 0.2000 USDC |
 | `GET /mainnet/v1/ca-solar-yield` | 0.0500 USDC |
@@ -60,8 +119,8 @@ Prices as listed in `/.well-known/x402` on December 22, 2026.
 
 Invalid requests (`400`) and not-found responses (`404`) are not settled, so the caller is not charged.
 
-The 18th paid mainnet endpoint is the **Uptime Oracle** (`GET /mainnet/v1/uptime?url=<https URL>`,
-0.0100 USDC), which runs on its own host and is not one of the 17 routes above.
+The 20th paid mainnet endpoint is the **Uptime Oracle** (`GET /mainnet/v1/uptime?url=<https URL>`,
+0.0100 USDC), which runs on its own host and is not one of the 19 routes above.
 
 ### Canadian energy endpoints
 
