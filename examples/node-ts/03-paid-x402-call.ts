@@ -24,8 +24,8 @@ const url =
   process.argv[2] ??
   "https://api.northwestwa.com/mainnet/v1/ca-solar-yield?municipality=Edmonton&province=AB";
 
-// Per-call cap in USDC (default 0.2500 USDC, the highest mainnet price on api.northwestwa.com).
-const maxUsdcPerCall = Number(process.env.MAX_USDC_PER_CALL ?? "0.25");
+// Per-call cap in USDC (default 0.3500 USDC, the highest mainnet price on api.northwestwa.com).
+const maxUsdcPerCall = Number(process.env.MAX_USDC_PER_CALL ?? "0.35");
 const maxAtoms = BigInt(Math.round(maxUsdcPerCall * 10 ** USDC_DECIMALS));
 
 const pk = process.env.PRIVATE_KEY;

@@ -30,7 +30,7 @@ npm run typecheck
 
 # Only when you intend to pay. Use a dedicated low-balance spending wallet.
 export PRIVATE_KEY=0x...          # never commit this; never use a primary wallet
-export MAX_USDC_PER_CALL=0.25     # per-call cap in USDC
+export MAX_USDC_PER_CALL=0.35     # per-call cap in USDC (highest mainnet price)
 node --experimental-strip-types 03-paid-x402-call.ts
 ```
 
