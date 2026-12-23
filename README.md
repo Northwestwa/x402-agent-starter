@@ -1,5 +1,7 @@
 # x402 Agent Starter
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-northwestwa-x402-agent-starter-65ad7b25/badge.svg)](https://www.tensorblock.co/mcp/servers/github-northwestwa-x402-agent-starter-65ad7b25)
+
 Copy-paste examples for connecting AI agents to the NorthWest Wa x402 + MCP API at
 `https://api.northwestwa.com`. NorthWest Wa is an independent business in Edmonton, Alberta.
 
